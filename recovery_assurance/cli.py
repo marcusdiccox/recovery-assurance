@@ -11,6 +11,7 @@ from .core import capture, load_manifest, run_drill, save_manifest
 from .demo import seed_demo
 from .health import check_datasets, check_health
 from .locking import DrillLockBusy, drill_lock
+from .output import new_text_output
 from .reports import html_report
 from .storage import Store
 
@@ -171,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
                 if args.format == "html"
                 else json.dumps(report, indent=2, allow_nan=False) + "\n"
             )
-            with args.output.open("x", encoding="utf-8") as file:
+            with new_text_output(args.output) as file:
                 file.write(document)
             print(f"Exported {args.format.upper()} evidence.")
         else:

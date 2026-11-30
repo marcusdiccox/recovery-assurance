@@ -148,6 +148,8 @@ JSON is the default; `--format` selects the format regardless of the filename. B
 
 The output file must be new and its parent directory must already exist. Existing files are never overwritten. Unknown run IDs, missing or invalid databases, and output errors return **2**. Use `--db` to select existing history; relative database and output paths use the shell's working directory. Keep real exports private: reports can contain filenames and dataset labels. The example paths above stay under Git-ignored `data/`.
 
+Handled write, close or interruption failures remove the newly created export when its file identity can be verified, allowing a retry at the same path. Existing destinations and files that replaced the output are preserved. Cleanup errors are reported; abrupt termination, unknown file identity or failed cleanup can leave a file to inspect. Treat an export as ready only after the command succeeds. This cleanup is shared with baseline saves; it does not make either write atomic or durable across a crash.
+
 Listing an existing database and exporting a report open the source read-only, without initializing its schema or changing its journal mode. Readable archives can therefore be inspected even when the database file is write-protected. For an archive on read-only media, prepare a consistent SQLite snapshot in rollback-journal (`DELETE`) mode before locking it down. WAL histories retain SQLite's [sidecar requirements](https://www.sqlite.org/wal.html#read_only_databases): existing readable `-wal`/`-shm` files or permission to create them may be needed. Do not separate a live database from its WAL when making an archive. These reads do not convert or repair history.
 
 ## Back up run history

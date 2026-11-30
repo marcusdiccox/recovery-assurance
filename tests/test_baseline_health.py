@@ -103,6 +103,8 @@ def test_newest_different_baseline_is_not_replaced_by_older_matching_evidence(ev
             **report,
             "id": "newer-baseline",
             "started_at": later.isoformat(),
+            # The seed may start and finish on the same coarse wall-clock tick.
+            "finished_at": later.isoformat(),
             "baseline_sha256": "a" * 64,
         }
     )

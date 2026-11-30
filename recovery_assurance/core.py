@@ -13,6 +13,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
+from .output import new_text_output
 from .storage import Store
 
 
@@ -101,24 +102,8 @@ def _validate(manifest: dict) -> None:
 
 def save_manifest(manifest: dict, path: Path) -> None:
     _validate(manifest)
-    path = Path(path)
-    # An existing destination is never eligible for failure cleanup.
-    stream = path.open("x", encoding="utf-8")
-    created = None
-    try:
-        with stream:
-            created = os.fstat(stream.fileno())
-            json.dump(manifest, stream, indent=2, allow_nan=False)
-    except BaseException:
-        if created is not None and created.st_ino:
-            try:
-                current = path.lstat()
-            except FileNotFoundError:
-                pass
-            else:
-                if (current.st_dev, current.st_ino) == (created.st_dev, created.st_ino):
-                    path.unlink()
-        raise
+    with new_text_output(path) as stream:
+        json.dump(manifest, stream, indent=2, allow_nan=False)
 
 
 def _unique_manifest_keys(pairs):
