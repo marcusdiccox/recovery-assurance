@@ -10,6 +10,22 @@ recovery-assurance run ./datasets.local.json --dataset documents-directory --db 
 
 The command runs one selected dataset and prints the same JSON evidence as `drill`. Exit codes remain **0** for passed, **1** for failed integrity or time target, and **2** for a configuration or execution error. Unknown dataset names fail without falling back to another profile.
 
+## Validate profile settings
+
+Check every profile before a manual or scheduled drill:
+
+```sh
+recovery-assurance validate-config ./datasets.local.json
+```
+
+The command reads the configuration once and applies the same profile/path rules and execution-setting validation used by `run`. It rejects unknown settings, duplicate JSON keys, invalid field types/limits, unsupported snapshot selectors and display names outside the existing 1–100-character rule. The existing UTF-8/BOM and 1 MiB limits apply. An empty `datasets` object is an error for preflight.
+
+Success prints `{"schema_version": 1, "valid": true, "datasets": ["documents-directory", "documents-restic"]}` for the example template and returns **0**. Exact labels retain configuration order, case and Unicode. Invalid or unreadable input returns **2** with stderr and no success/partial JSON, even when an earlier profile passed. The result lists labels, without including display names, backup locations, baseline paths or resolved settings. Choose non-sensitive profile keys for logs.
+
+This command has no database option and creates no history, lock file or output file. It does not load baselines, inspect backup directories, invoke restic, contact remote providers or check credentials. The unprovisioned example template therefore passes. Relative path strings are interpreted against the config directory as usual, but resource existence/accessibility is not tested. A passing preflight is not recovery evidence: run a real disposable drill under the intended account before scheduling it. Configurations can change after validation; each later `run` reads its selected profile again.
+
+Ordinary `run --dataset NAME` continues to validate only the selected profile's settings. A broken unused profile does not affect that selection; use `validate-config` when the entire file must be checked together. Neither operation registers dataset identities or installs schedules.
+
 ## Discover recorded datasets
 
 ```sh
@@ -70,6 +86,6 @@ The root object has `schema_version: 1` and a `datasets` object keyed by dataset
 | `rto_seconds` | `60` | Finite nonnegative recovery-time objective; zero deliberately fails any nonzero-duration drill |
 | `timeout` | `600` | Finite positive shared restic lookup/restore timeout |
 
-The file must be UTF-8, with or without a BOM, and no larger than 1 MiB. Duplicate JSON keys, unknown settings, and invalid field types are rejected. Only the selected profile's settings are validated; an unused profile cannot change the selected drill. Snapshot and display-name rules remain enforced by the existing drill engine. Profiles never create or update baseline manifests, and they do not create backups.
+The file must be UTF-8, with or without a BOM, and no larger than 1 MiB. Duplicate JSON keys, unknown settings, and invalid field types are rejected. `run` validates only the selected profile's settings; an unused profile cannot change the selected drill. `validate-config` validates all profiles. Snapshot and display-name rules are shared with the drill engine and checked when a profile is loaded. Profiles never create or update baseline manifests, and they do not create backups.
 
 This command supplies repeatable inputs. It does not install a scheduler, retry work, apply retention policies, or provision cloud resources. Windows Task Scheduler or cron can invoke it using the same exit-code contract as `drill`; see the [host scheduling runbook](scheduling.md) for setup and verification recipes.

@@ -204,6 +204,30 @@ def _restore(backend: str, backup: Path | str, target: Path, snapshot: str, time
         )
 
 
+def validate_drill_options(
+    *,
+    name: str,
+    rto_seconds: float,
+    backend: str,
+    snapshot: str,
+    timeout: float,
+    dataset: str | None = None,
+) -> None:
+    """Check execution settings without accessing a baseline, backup or history."""
+    if dataset is not None and (not isinstance(dataset, str) or "\x00" in dataset):
+        raise ValueError("Dataset must be a string without NUL characters")
+    if not math.isfinite(rto_seconds) or rto_seconds < 0:
+        raise ValueError("Recovery-time objective must be finite and nonnegative")
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("Restore timeout must be finite and positive")
+    if backend not in ("directory", "restic"):
+        raise ValueError("Unknown restore backend")
+    if not re.fullmatch(r"(?:latest|[a-fA-F0-9]{8,64})(?::/[^\r\n]*)?", snapshot):
+        raise ValueError("Use a restic snapshot ID or latest, optionally with :/subfolder")
+    if not name.strip() or len(name) > 100:
+        raise ValueError("Drill name must contain 1–100 characters")
+
+
 def run_drill(
     manifest: dict,
     backup: Path | str,
@@ -219,18 +243,14 @@ def run_drill(
 ) -> dict:
     """RTO covers restore + integrity verification, excluding report persistence."""
     baseline_sha256 = manifest_fingerprint(manifest)
-    if dataset is not None and (not isinstance(dataset, str) or "\x00" in dataset):
-        raise ValueError("Dataset must be a string without NUL characters")
-    if not math.isfinite(rto_seconds) or rto_seconds < 0:
-        raise ValueError("Recovery-time objective must be finite and nonnegative")
-    if not math.isfinite(timeout) or timeout <= 0:
-        raise ValueError("Restore timeout must be finite and positive")
-    if backend not in ("directory", "restic"):
-        raise ValueError("Unknown restore backend")
-    if not re.fullmatch(r"(?:latest|[a-fA-F0-9]{8,64})(?::/[^\r\n]*)?", snapshot):
-        raise ValueError("Use a restic snapshot ID or latest, optionally with :/subfolder")
-    if not name.strip() or len(name) > 100:
-        raise ValueError("Drill name must contain 1–100 characters")
+    validate_drill_options(
+        name=name,
+        rto_seconds=rto_seconds,
+        backend=backend,
+        snapshot=snapshot,
+        timeout=timeout,
+        dataset=dataset,
+    )
     report = {
         "schema_version": 1,
         "id": uuid.uuid4().hex,

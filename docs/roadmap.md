@@ -8,6 +8,8 @@ Restic drills now resolve and pin full snapshot IDs before restoring, record the
 
 Named dataset profiles now pair baseline paths, backup locations, and drill settings for repeatable CLI execution from different working directories.
 
+Configuration preflight can validate every profile's settings before scheduling, sharing execution rules without contacting backups or creating history. A real drill is still required to test resource access and recovery.
+
 Provided dataset labels now persist with each run and support CLI/API history filtering before the record limit, linking past baseline fingerprints and resolved snapshot IDs.
 
 Saved evidence can now be exported from the CLI as JSON or standalone HTML without running a server or repeating a drill. Existing output files are protected from overwriting, and source databases are opened read-only without journal-mode or schema initialization.

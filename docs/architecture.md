@@ -22,7 +22,7 @@ flowchart LR
 | `storage.py` | Parameterized SQLite inserts, bounded history reads, recorded dataset inventory, optional read-only connections, and consistent history copies |
 | `demo.py` | Synthetic fixtures and genuine successful / failed recovery drills |
 | `cli.py` | Capture, direct/profile drills, saved-evidence health checks, list, export, history backup, demo, and loopback server commands |
-| `config.py` | Versioned named profiles, strict field validation, and config-relative local paths |
+| `config.py` | Versioned named profiles, all-profile preflight, strict field validation, and config-relative local paths |
 | `locking.py` | Optional nonblocking local drill coordination with a persistent empty lock file |
 | `health.py` | Freshness and outcome assessment for one or several explicitly required datasets |
 | `web.py` | Read APIs, local sample drill action, report downloads, static assets |
@@ -56,6 +56,8 @@ flowchart LR
 **Restic is a subprocess boundary.** Arguments are passed without a shell; credentials come from the environment. Snapshot lookup and restore share a timeout and have no interactive stdin. Lookup JSON is validated in memory and only its full snapshot ID is retained. Restore output and stderr are suppressed so reports do not retain raw credential-bearing URLs or environment details. Inspect restic directly when diagnosing failures.
 
 ## Evidence contract
+
+`validate-config` handles configuration preflight before any Store or lock is constructed. One strict document read feeds the same profile resolver used by `load_dataset`; every profile must validate before the summary is serialized. `validate_drill_options` shares the existing name, dataset, backend, snapshot, RTO and timeout rules between profile loading and execution. A normal selected-profile run still ignores unused settings. Preflight returns only exact labels in input order, creates no artifacts and does not open resources named by profiles. It adds no registry, schema or dependency, and does not certify resource availability or recovery.
 
 A single-dataset `check --manifest PATH` loads the expected manifest with the ordinary strict loader. `check_health(expected_manifest=...)` uses the same validated `manifest_fingerprint` function as `run_drill`, preserving the existing canonical full-manifest hash. Only an opted-in assessment adds `expected_baseline_sha256` and recorded `baseline_sha256` fields. A valid different hash adds `baseline_mismatch` to any ordinary age/outcome reasons; an absent or malformed saved hash is an assessment error. Selection still chooses the latest real dataset run before comparing the baseline, and never falls back to an older matching run. Neither input is written and no restore occurs. `check-many` retains its existing freshness/outcome contract. This policy supplies an expected baseline explicitly; it adds no catalog, signatures or verification of the backup's current state.
 

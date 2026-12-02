@@ -72,8 +72,11 @@ Listing an existing history file uses read-only access, including filtered and p
 Keep baseline and backup settings in a private configuration, then run a selected profile:
 
 ```sh
+recovery-assurance validate-config ./datasets.local.json
 recovery-assurance run ./datasets.local.json --dataset documents-directory --db ./data/runs.db
 ```
+
+`validate-config` checks every profile's settings without opening baselines, backups or history. Success returns exit **0** and JSON with `schema_version: 1`, `valid: true` and exact dataset labels in configuration order. Missing, empty or invalid configurations return **2**, with stderr and no partial JSON. It checks structure and execution settings, including snapshot selectors and display-name limits; it does not establish backup availability, credentials, baseline validity or recovery health. See [configuration preflight](docs/datasets.md#validate-profile-settings) before scheduling a real drill.
 
 Local backup and manifest paths resolve relative to the configuration file, so the drill selects the same inputs when a scheduler uses another working directory. The original `drill` command remains available. See [dataset configuration](docs/datasets.md) and the [example template](examples/datasets.example.json).
 

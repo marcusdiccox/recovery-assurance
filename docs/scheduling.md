@@ -10,7 +10,9 @@ Use a named profile for repeatable drills after a backup has finished and its ma
 4. Run under an account with the access required by the selected backend, plus write access to the database directory, temporary restore space and any log directory. Keep SQLite and lock files on local storage.
 5. Make restic available on that account's PATH and configure its credentials for that account. A scheduler does not inherit the environment of a terminal opened later. Prefer protected password-file references; keep passwords and credential-bearing URLs out of task arguments, source control and public logs.
 
-A manual preflight should exercise the same account, executable, profile and database as the scheduled action. Confirm that a new run appears in that exact database before enabling repetition.
+Start with `recovery-assurance validate-config /absolute/path/datasets.local.json` to check every profile's settings without creating history or contacting backup providers. Use the corresponding Windows path on Windows. Exit 0 confirms configuration settings only; exit 2 means invalid/unreadable configuration. See [configuration preflight](datasets.md#validate-profile-settings) for its output and limits.
+
+A manual drill should then exercise the same account, executable, profile and database as the scheduled action. Confirm that a new run appears in that exact database before enabling repetition.
 
 Use the same absolute `--lock-file` path for scheduled and manual invocations of a workload when they must not overlap. The file must be a dedicated empty local `.lock` file in a trusted directory; it remains between runs. Contention returns 75 without starting a drill or creating a run record. This guard uses native OS locks on [Windows](https://docs.python.org/3.12/library/msvcrt.html#msvcrt.locking) and [Unix](https://docs.python.org/3.12/library/fcntl.html#fcntl.flock), and does not coordinate calls that omit the option. Do not remove the file while processes may be using it.
 

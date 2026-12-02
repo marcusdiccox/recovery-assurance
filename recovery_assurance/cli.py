@@ -6,7 +6,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from .config import load_dataset
+from .config import load_dataset, validate_config
 from .core import capture, load_manifest, run_drill, save_manifest
 from .demo import seed_demo
 from .health import check_datasets, check_health
@@ -45,6 +45,10 @@ def main(argv: list[str] | None = None) -> int:
     configured = sub.add_parser("run", help="Run a named dataset from a JSON configuration")
     configured.add_argument("config", type=Path, help="Dataset configuration file")
     configured.add_argument("--dataset", required=True, help="Dataset name in the configuration")
+    config_check = sub.add_parser(
+        "validate-config", help="Validate all profile settings without opening backups or history"
+    )
+    config_check.add_argument("config", type=Path, help="Dataset configuration file")
     health = sub.add_parser("check", help="Check freshness and outcome of saved dataset evidence")
     health.add_argument("--dataset", required=True, help="Exact dataset label to monitor")
     health.add_argument(
@@ -103,6 +107,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
+        if args.command == "validate-config":
+            print(json.dumps(validate_config(args.config), indent=2, allow_nan=False))
+            return 0
         if args.command == "capture":
             manifest = capture(args.source)
             save_manifest(manifest, args.manifest)
