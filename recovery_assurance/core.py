@@ -49,14 +49,21 @@ def _files(root: Path) -> list[Path]:
     return sorted(files)
 
 
+def _file_state(info) -> tuple:
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
+
 def _fingerprint(path: Path) -> dict:
     digest = hashlib.sha256()
-    before = path.stat()
+    before = _file_state(path.stat())
     with path.open("rb") as stream:
+        if _file_state(os.fstat(stream.fileno())) != before:
+            raise ValueError("File changed during capture; use a stable snapshot")
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
+        finished = _file_state(os.fstat(stream.fileno()))
     after = path.stat()
-    if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+    if finished != before or _file_state(after) != before:
         raise ValueError("File changed during capture; use a stable snapshot")
     return {"size": after.st_size, "sha256": digest.hexdigest()}
 

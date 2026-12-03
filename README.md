@@ -41,6 +41,8 @@ On Linux/macOS, replace `.venv\Scripts\python` with `.venv/bin/python`.
 
 Use stable test data. Capture a baseline **at the time the backup snapshot is created**, and store the manifest outside the source and backup directories. Reusing a baseline from different data will correctly report differences.
 
+Hashing checks file identity, byte size and modification time against the opened file before and after reading, then checks the path again after closing. This rejects observed file replacements even when size and modification time match. Capture returns **2** without saving a baseline on a detected change; a drill records an **error** rather than passing its integrity check. These observations do not freeze the filesystem or detect every concurrent write, so stable snapshots are still required. File IDs are used only during reading and are not added to evidence.
+
 Baseline files use UTF-8 JSON, with or without a BOM, and integer `schema_version: 1`. Duplicate keys at any level, including repeated file paths or checksum fields, are rejected. A rejected baseline returns exit code **2** before restoring files or appending run evidence.
 
 Optional per-file annotations are preserved and included in the baseline fingerprint. Content verification compares each path's required byte size and SHA-256, so annotations such as an operator note do not make unchanged files fail. Annotation values are not checks of restored ownership, permissions or other filesystem metadata.
