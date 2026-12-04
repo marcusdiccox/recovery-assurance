@@ -123,11 +123,20 @@ def _unique_manifest_keys(pairs):
 
 
 def load_manifest(path: Path) -> dict:
-    if Path(path).stat().st_size > 32 * 1024 * 1024:
+    limit = 32 * 1024 * 1024
+    encoded = bytearray()
+    with Path(path).open("rb", buffering=0) as stream:
+        while len(encoded) <= limit:
+            block = stream.read(limit + 1 - len(encoded))
+            if not block:
+                break
+            encoded.extend(block)
+    if len(encoded) > limit:
         raise ValueError("Manifest exceeds 32 MiB limit")
-    manifest = json.loads(
-        Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=_unique_manifest_keys
-    )
+    try:
+        manifest = json.loads(encoded.decode("utf-8-sig"), object_pairs_hook=_unique_manifest_keys)
+    except RecursionError:
+        raise ValueError("Manifest nesting exceeds supported depth") from None
     _validate(manifest)
     return manifest
 
@@ -135,9 +144,11 @@ def load_manifest(path: Path) -> dict:
 def manifest_fingerprint(manifest: dict) -> str:
     """Hash the validated full baseline, independent of JSON presentation."""
     _validate(manifest)
-    return hashlib.sha256(
-        json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+    try:
+        encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    except RecursionError:
+        raise ValueError("Manifest nesting exceeds supported depth") from None
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def compare(manifest: dict, restored: Path) -> dict:

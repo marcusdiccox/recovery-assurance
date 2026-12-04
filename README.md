@@ -45,6 +45,8 @@ Hashing checks file identity, byte size and modification time against the opened
 
 Baseline files use UTF-8 JSON, with or without a BOM, and integer `schema_version: 1`. Duplicate keys at any level, including repeated file paths or checksum fields, are rejected. A rejected baseline returns exit code **2** before restoring files or appending run evidence.
 
+Baseline loading reads at most **32 MiB plus one limit-check byte** and rejects excess before decoding, including when the file grows before it is opened. A valid file at exactly 32 MiB is accepted, including its BOM and trailing whitespace. Unsupported nesting during JSON decoding or canonical fingerprint encoding is a validation error rather than an uncaught recursion failure; CLI commands return **2** with stderr and no success JSON. Loading does not modify the manifest or authenticate its contents.
+
 Optional per-file annotations are preserved and included in the baseline fingerprint. Content verification compares each path's required byte size and SHA-256, so annotations such as an operator note do not make unchanged files fail. Annotation values are not checks of restored ownership, permissions or other filesystem metadata.
 
 Baseline saves create a new file exclusively. Handled serialization, write or close failures remove the new partial output when its file identity can be verified; existing destinations and replaced paths are left alone. Cleanup errors are reported. Missing file identity or abrupt termination can still leave output to inspect, so use a baseline only after capture succeeds.
