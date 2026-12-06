@@ -26,6 +26,20 @@ This command has no database option and creates no history, lock file or output 
 
 Ordinary `run --dataset NAME` continues to validate only the selected profile's settings. A broken unused profile does not affect that selection; use `validate-config` when the entire file must be checked together. Neither operation registers dataset identities or installs schedules.
 
+## Monitor all configured profiles
+
+Use the configuration as the explicit expected workload set for saved-evidence monitoring:
+
+```sh
+recovery-assurance check-many --config ./datasets.local.json --max-age-hours 25 --db ./data/runs.db
+```
+
+Every profile key is required, in the file's order. A never-recorded or sample-only profile returns an unhealthy `no_evidence` assessment even when all observed datasets are passing. Repeated `--dataset` remains available for a selected subset; it is mutually exclusive with `--config`. Labels retain exact case/Unicode and existing history-grouping behavior across configuration files.
+
+The command validates the complete configuration once before history lookup, then reuses the ordinary per-label freshness/outcome checks. Profile keys must be valid UTF-8 text without NUL; malformed escaped surrogate keys fail during settings validation. Invalid/unreadable configurations, empty profile collections or unusable evidence return **2** with stderr and no partial success JSON. All healthy returns **0**; any valid unhealthy assessment returns **1**. The aggregate JSON format is unchanged and does not include config paths, backup URLs or a separate preflight result. Use non-sensitive profile keys in shared logs.
+
+Only labels are taken into the health policy. Backups/baselines stay unopened, no drill is started, and the existing history is read-only. Use `check --manifest` separately for baseline binding. Config settings are not a registered identity or proof that evidence came from that file's current backup location. Configuration can change after selection, and evidence queries remain sequential/live. Use absolute config/database paths when scheduling a monitoring probe.
+
 ## Discover recorded datasets
 
 ```sh

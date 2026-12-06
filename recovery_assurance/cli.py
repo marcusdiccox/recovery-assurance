@@ -58,12 +58,15 @@ def main(argv: list[str] | None = None) -> int:
         "--manifest", type=Path, help="Also require evidence for this exact baseline manifest"
     )
     multi_health = sub.add_parser("check-many", help="Check every explicitly required dataset")
-    multi_health.add_argument(
+    required_datasets = multi_health.add_mutually_exclusive_group(required=True)
+    required_datasets.add_argument(
         "--dataset",
         dest="datasets",
         action="append",
-        required=True,
         help="Exact required dataset label; repeat for each dataset",
+    )
+    required_datasets.add_argument(
+        "--config", type=Path, help="Require every profile label from a validated configuration"
     )
     multi_health.add_argument(
         "--max-age-hours", required=True, type=float, help="Positive maximum age since completion"
@@ -107,6 +110,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
+        if args.command == "check-many" and args.config is not None:
+            args.datasets = validate_config(args.config)["datasets"]
         if args.command == "validate-config":
             print(json.dumps(validate_config(args.config), indent=2, allow_nan=False))
             return 0

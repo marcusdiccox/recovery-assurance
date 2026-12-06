@@ -234,6 +234,11 @@ def validate_drill_options(
     """Check execution settings without accessing a baseline, backup or history."""
     if dataset is not None and (not isinstance(dataset, str) or "\x00" in dataset):
         raise ValueError("Dataset must be a string without NUL characters")
+    if dataset is not None:
+        try:
+            dataset.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("Dataset must be valid UTF-8 text") from None
     if not math.isfinite(rto_seconds) or rto_seconds < 0:
         raise ValueError("Recovery-time objective must be finite and nonnegative")
     if not math.isfinite(timeout) or timeout <= 0:

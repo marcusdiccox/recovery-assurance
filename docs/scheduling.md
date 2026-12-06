@@ -120,6 +120,8 @@ recovery-assurance check-many --dataset finance --dataset operations --max-age-h
 
 Both labels must have fresh passing real evidence for exit 0. A never-recorded label is unhealthy, even when every discovered dataset is passing. The JSON `results` list retains each label's reasons and run ID; exit 1 means any valid unhealthy assessment, and exit 2 means an assessment could not complete with no partial success JSON. Use an explicit expected set and protect these logs. The checks are sequential/live, not a shared database snapshot; this command does not configure monitoring or delivery.
 
+To keep the required workload set with the drill profiles, use `recovery-assurance check-many --config /etc/recovery-assurance/datasets.local.json --max-age-hours 25 --db /var/lib/recovery-assurance/runs.db`. Substitute the intended absolute config/database paths for the host account. Every profile in the file must have fresh passing real evidence. Select either this config source or repeated `--dataset`, depending on whether the entire file or a subset is required. Full settings validation happens before history lookup; health still uses the explicit age policy and saved outcomes, with baseline binding available through single-dataset `check --manifest`.
+
 ## Validation scope
 
 On November 15, 2026, Windows action/settings objects were constructed locally, and the equivalent direct process invocation was exercised with synthetic data, absolute config/database paths containing spaces and a different working directory. Exit codes 0/1/2 were observed, with two completed records persisted for the successful and integrity-failed drills.

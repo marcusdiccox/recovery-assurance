@@ -142,6 +142,16 @@ Its JSON contains `schema_version: 1`, combined `healthy`, `max_age_hours` and a
 
 Choose the required labels from your operational policy; automatically selecting only discovered datasets would miss workloads that have never produced evidence. Checks read live history sequentially, without a single cross-dataset snapshot. This does not install a scheduler, registry or alert service, and retains the single-check timestamp, sample and archive requirements.
 
+Use a validated configuration file as the required set:
+
+```sh
+recovery-assurance check-many --config ./datasets.local.json --max-age-hours 25 --db ./data/runs.db
+```
+
+Every profile in that file is required, in configuration order, including profiles without real evidence. Choose either `--config` or repeated `--dataset`; mixing them is a usage error. A selected subset can still use explicit labels. The entire configuration is validated before history lookup, so invalid/unreadable or empty configurations return **2** without success JSON. The usual aggregate JSON and exit **0/1/2** contract remains unchanged, and no preflight summary is printed separately.
+
+Configuration supplies the labels; the explicit age policy and saved outcomes determine health. Profile backup/manifest settings are validated but those resources stay unopened. Baseline binding remains available through single-dataset `check --manifest`. Use absolute config/database paths in monitoring jobs. See [monitoring configured profiles](docs/datasets.md#monitor-all-configured-profiles) for selection and scope.
+
 ## Export saved evidence from the CLI
 
 Export a recorded run without starting the dashboard or repeating the restore. Replace `RUN_ID` with the `id` printed by a drill or `list`:
