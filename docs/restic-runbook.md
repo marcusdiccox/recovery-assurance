@@ -57,6 +57,8 @@ The local directory backend does not implement a hard timeout; `--timeout` appli
 
 ## Evidence to keep
 
+For a step-by-step response to unhealthy probes or failed drills, including a disposable integrity/error/RTO exercise, use the [failure triage guide](recovery-triage.md).
+
 - Baseline manifest and the exact backup snapshot ID.
 - JSON evidence report and, if useful, the HTML report.
 - Environment details, dataset size, storage backend, and test conditions.

@@ -222,6 +222,7 @@ CI runs on Windows and Ubuntu and installs a pinned restic release for the actua
 
 - [Architecture and tradeoffs](docs/architecture.md)
 - [Recovery drill runbook](docs/restic-runbook.md)
+- [Failure triage and synthetic incident lab](docs/recovery-triage.md)
 - [Validation and limitations](docs/validation.md)
 - [Roadmap](docs/roadmap.md)
 
