@@ -67,7 +67,11 @@ The `directory` backend copies the snapshot into a fresh temporary directory, ve
 | `2` | Configuration, restore, verification, or command error |
 | `75` | Requested drill lock is held; this invocation skipped without starting a drill |
 
-`recovery-assurance list` prints the latest 200 records by default. Continue with `list --before LAST_RUN_ID`, using the final record's `id` from the previous page, until an empty list is returned. Keep the same `--dataset` filter when paging; see [history traversal](docs/datasets.md#review-a-datasets-history). Use `--db ./data/custom.db` on drill, run, check, check-many, demo, list, datasets, export, backup-history, and serve commands to select another database.
+`recovery-assurance list` prints the latest 200 records by default. Continue with `list --before LAST_RUN_ID`, using the final record's `id` from the previous page, until an empty list is returned. Keep the same dataset and outcome filters when paging; see [history traversal](docs/datasets.md#review-a-datasets-history). Use `--db ./data/custom.db` on drill, run, check, check-many, demo, list, datasets, export, backup-history, and serve commands to select another database.
+
+Find saved incidents with `list --status failed` or `list --status error`, optionally combined with `--dataset LABEL` and `--before RUN_ID`. The exact choices are `passed`, `failed` and `error`; filtering happens before the 200-row limit, so newer successes cannot hide older failures. Omit `--status` for mixed history. This lists saved outcomes, including eligible demo and legacy rows; it does not assess current recovery health. A successful list returns **0** even when it contains failed/error runs. Use `check` for the saved-evidence health policy.
+
+The read API accepts the same selection, for example `/api/runs?dataset=finance&status=failed`. Invalid status queries return **422**; unusable selected status metadata returns **400**, and missing cursors remain **404**. The dashboard interface is unchanged.
 
 Listing an existing history file uses read-only access, including filtered and paged reads. Prepared write-protected archives can be inspected without changing their schema or journal mode. A missing history path retains first-use setup: it creates an empty database and prints `[]`. An existing empty or unrelated file returns exit code **2** instead of being initialized as history.
 

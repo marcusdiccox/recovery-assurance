@@ -86,14 +86,24 @@ class Store:
                 raise
 
     def list(
-        self, limit: int = 200, *, dataset: str | None = None, before: str | None = None
+        self,
+        limit: int = 200,
+        *,
+        dataset: str | None = None,
+        before: str | None = None,
+        status: str | None = None,
     ) -> list[dict]:
+        if status is not None and status not in ("passed", "failed", "error"):
+            raise ValueError("History status must be passed, failed or error")
         query = "SELECT report FROM runs"
         predicates = []
         parameters = []
         if dataset is not None:
             predicates.append("json_extract(report, '$.dataset') = ?")
             parameters.append(dataset)
+        if status is not None:
+            predicates.append("json_extract(report, '$.status') = ?")
+            parameters.append(status)
         with self._connect() as connection:
             if before is not None:
                 if before == "":
@@ -110,7 +120,12 @@ class Store:
             query += " ORDER BY started_at DESC, id DESC LIMIT ?"
             parameters.append(limit)
             rows = connection.execute(query, parameters).fetchall()
-        return [json.loads(row[0]) for row in rows]
+        reports = [json.loads(row[0]) for row in rows]
+        if status is not None and any(
+            not isinstance(report, dict) or report.get("status") != status for report in reports
+        ):
+            raise ValueError("History contains inconsistent status metadata")
+        return reports
 
     def dataset_inventory(self) -> "list[dict]":
         """Summarize all real labelled evidence without the history page limit."""

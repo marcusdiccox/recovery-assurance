@@ -30,6 +30,8 @@ python -m recovery_assurance export RUN_ID --format html --db NEW_ARCHIVE_DB --o
 
 Use the ID printed by the failed drill or selected probe. If there was no report, inspect the same dataset in the archive and record the absence. History lists contain up to 200 rows per page; use `--before` when older evidence is needed. A consistent archive stabilizes the history view while new drills may append to live history. It does not archive baseline manifests or backup data.
 
+To discover older incidents, add `--status failed` or `--status error` to `list`, optionally with the dataset label. Both filters apply before the page limit; retain the same selection when continuing with `--before`. This view also includes matching demo/legacy evidence and is not a health assessment. Listing failed/error records successfully returns 0.
+
 Keep the matching baseline separately, along with the requested and resolved restic snapshot IDs where present, the objective, measured findings and conditions. Exporting a stored failed/error run returns 0 when the export succeeds; its recorded outcome remains failed/error. Archives and exports require new destination files and do not sign or authenticate evidence. See [archive and export rules](../README.md#export-saved-evidence-from-the-cli) for WAL access and output requirements.
 
 ## Investigate, correct and verify

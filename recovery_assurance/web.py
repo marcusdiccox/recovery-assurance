@@ -3,6 +3,7 @@
 import os
 import threading
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -46,11 +47,17 @@ def create_app(db_path: Path | None = None) -> FastAPI:
         return {"status": "ok"}
 
     @app.get("/api/runs")
-    def runs(dataset: str | None = None, before: str | None = None):
+    def runs(
+        dataset: str | None = None,
+        before: str | None = None,
+        status: Literal["passed", "failed", "error"] | None = None,
+    ):
         try:
-            return store.list(dataset=dataset, before=before)
+            return store.list(dataset=dataset, before=before, status=status)
         except HistoryCursorNotFound as error:
             raise HTTPException(404, str(error)) from None
+        except ValueError as error:
+            raise HTTPException(400, str(error)) from None
 
     @app.post("/api/demo", status_code=201)
     def demo(request: Request):
