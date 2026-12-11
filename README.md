@@ -186,7 +186,7 @@ Choose a new output filename and an existing parent directory. Existing files, i
 
 Source and output names must not overlap SQLite companion filenames (`-journal`, `-wal`, or `-shm`). Existing output companion paths, including dangling symlinks, are also rejected before creating the archive. Choose a different basename if one of these paths is already present.
 
-Exit code **0** means the archive is ready; ordinary errors return **2**. Copy progress has a 15-second budget, with SQLite connection waits applying separately. Handled copy failures remove the newly created partial output. Abrupt process termination can leave an incomplete file, so use an archive only after a successful command. No automatic retention, repair, scheduling, or external storage is configured.
+Exit code **0** means the archive is ready; ordinary errors return **2**. Copy progress has a 15-second budget, with SQLite connection waits applying separately. Handled failures remove output only when its current device/file identity matches the newly reserved file. Replacement files are preserved; output with unknown identity may remain, and cleanup errors are reported. Abrupt process termination can also leave an incomplete file, so use an archive only after a successful command. This cleanup does not lock the directory against concurrent changes. No automatic retention, repair, scheduling, or external storage is configured.
 
 ## Test a restic backup
 

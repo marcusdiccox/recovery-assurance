@@ -7,6 +7,8 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from urllib.parse import quote
 
+from .output import new_output_path
+
 
 class HistoryCursorNotFound(ValueError):
     """The requested pagination anchor does not exist in this history."""
@@ -65,9 +67,7 @@ class Store:
                 raise FileExistsError("Output has an existing SQLite sidecar")
         with self._connect() as source:
             source.execute("SELECT id, started_at, report FROM runs LIMIT 0").close()
-            with output.open("xb"):
-                pass
-            try:
+            with new_output_path(output):
                 deadline = time.monotonic() + 15
 
                 def progress(_status, _remaining, _total):
@@ -81,9 +81,6 @@ class Store:
                         raise sqlite3.OperationalError(
                             "Unable to finalize standalone history backup"
                         )
-            except BaseException:
-                output.unlink()
-                raise
 
     def list(
         self,
